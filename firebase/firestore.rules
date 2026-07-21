@@ -34,7 +34,7 @@ service cloud.firestore {
     // mesmo) a memberIds/members, sem alterar mais nada no doc. É uma simplificação de MVP para
     // funcionar sem Cloud Functions; ao migrar para Blaze, mover esse fluxo para uma Function
     // transacional (join_household) e travar esta regra.
-    function isSelfJoinViaInvite(householdId) {
+    function isSelfJoinViaInvite() {
       let before = resource.data;
       let after = request.resource.data;
       return isSignedIn()
@@ -74,7 +74,7 @@ service cloud.firestore {
       allow create: if isSignedIn()
         && request.auth.uid == request.resource.data.ownerId
         && request.auth.uid in request.resource.data.memberIds;
-      allow update: if isHouseholdMember(householdId) || isSelfJoinViaInvite(householdId);
+      allow update: if isHouseholdMember(householdId) || isSelfJoinViaInvite();
       allow delete: if isSignedIn() && request.auth.uid == resource.data.ownerId;
 
       match /markets/{marketId} {
