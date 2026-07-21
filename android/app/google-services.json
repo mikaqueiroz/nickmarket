@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "26547907664",
+    "project_id": "nickmarket-prologapp",
+    "storage_bucket": "nickmarket-prologapp.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:26547907664:android:563f58daeb1f7328c47555",
+        "android_client_info": {
+          "package_name": "com.prologapp.nickmarket"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC5ZWZjRFZWT9u1P1KM7RGzyrfstWF7zjQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

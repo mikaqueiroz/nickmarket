@@ -1,0 +1,45 @@
+rules_version = '2';
+
+// NickMarket — Storage Rules
+//
+// Guarda: fotos de etiqueta/embalagem usadas na captura assistida por IA (regra crítica #2 —
+// só nome/preço/preço-kg saem dessas fotos, nunca um scanner de barcode), fotos de produto, e
+// avatar do usuário.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isHouseholdMember(householdId) {
+      return isSignedIn()
+        && request.auth.uid in firestore.get(/databases/(default)/documents/households/$(householdId)).data.memberIds;
+    }
+
+    function isImage() {
+      return request.resource.contentType.matches('image/.*');
+    }
+
+    // 8 MB é generoso para uma foto de etiqueta/embalagem de celular; evita upload de vídeo/arquivo grande.
+    function underSizeLimit() {
+      return request.resource.size < 8 * 1024 * 1024;
+    }
+
+    match /households/{householdId}/priceCaptures/{allPaths=**} {
+      allow read: if isHouseholdMember(householdId);
+      allow write: if isHouseholdMember(householdId) && isImage() && underSizeLimit();
+    }
+
+    match /households/{householdId}/products/{allPaths=**} {
+      allow read: if isHouseholdMember(householdId);
+      allow write: if isHouseholdMember(householdId) && isImage() && underSizeLimit();
+    }
+
+    match /users/{uid}/avatar/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && request.auth.uid == uid && isImage() && underSizeLimit();
+    }
+  }
+}
