@@ -3,15 +3,24 @@
 App colaborativo de lista de compras e histórico de preços por supermercado, para famílias/casais.
 Flutter + Firebase, Clean Architecture, Material 3.
 
-## Stack e decisões desta fase
+Todas as 9 fases do roteiro original (0 a 8) estão implementadas: fundação, auth & households,
+shopping lists, sessões de compra com motor de descontos, captura de preço por foto (OCR
+on-device), histórico/dashboards, relatórios & notificações, offline/paginação/testes, e pontos de
+extensão documentados para módulos futuros.
+
+## Stack e decisões
 
 - **Bundle/App ID**: `com.prologapp.nickmarket` (Android e iOS).
-- **Firebase**: projeto `nickmarket-prologapp`, plano **Spark** (free) — sem Cloud Functions por
-  enquanto. A regra de bloqueio "sem preço não marca como comprado" é validada em
+- **Firebase**: projeto `nickmarket-prologapp`, plano **Spark** (free) — sem Cloud Functions. A
+  regra de bloqueio "sem preço não marca como comprado" é validada em
   [firebase/firestore.rules](firebase/firestore.rules), não só no client.
 - **Plataformas**: Android primeiro; iOS entra quando houver Mac/CI disponível.
-- **OCR/IA**: ML Kit on-device (Fase 4) — nenhum scanner de código de barras.
+- **OCR/IA**: ML Kit on-device (Fase 4) — nenhum scanner de código de barras em lugar nenhum do app.
+- **Notificações**: sem Cloud Functions — disparadas pelo client no momento do evento (ver
+  [docs/firestore-schema.md](docs/firestore-schema.md) e a feature `notifications`).
 - **Schema completo do Firestore**: [docs/firestore-schema.md](docs/firestore-schema.md).
+- **Pontos de extensão futuros** (despensa, receitas, orçamento, exportação, multilíngue):
+  [docs/future-modules.md](docs/future-modules.md).
 
 ## Rodando o projeto
 
@@ -42,12 +51,30 @@ lib/
     theme/
     error/
     firebase/
-    router/
-  features/        # uma pasta por feature (Fase 1+), cada uma com data/domain/presentation
-  app.dart         # widget raiz (MaterialApp + tema)
-  main.dart        # bootstrap (Firebase.initializeApp + ProviderScope)
+  features/        # uma pasta por feature, cada uma com data/domain/presentation
+    auth/
+    household/
+    category/
+    shopping_list/
+    market/
+    product/
+    purchase_history/    # inclui o motor de descontos (domain/discount_engine.dart)
+    shopping_session/
+    photo_capture/       # OCR (ScanPage, TextRecognitionService, OcrLabelParser)
+    reports/
+    notifications/
+    settings/
+  app.dart         # widget raiz (MaterialApp + tema + roteamento)
+  main.dart        # bootstrap (Firebase.initializeApp + cache offline + ProviderScope)
 firebase/          # firestore.rules, firestore.indexes.json, storage.rules
-docs/              # schema do Firestore e outras decisões de arquitetura
+docs/              # schema do Firestore, convenção de arquitetura, pontos de extensão futuros
 ```
 
 Convenção de cada feature (Clean Architecture): ver [docs/architecture.md](docs/architecture.md).
+
+## Testes
+
+`flutter test` cobre motor de descontos, todos os repositórios (via `fake_cloud_firestore` /
+`firebase_auth_mocks`), analytics de produto/mercado/relatórios, o parser de OCR, e alguns fluxos
+de widget (login, criar/entrar em household, checklist da lista de compras). CI roda
+`flutter analyze` + `flutter test` a cada push/PR (`.github/workflows/ci.yml`).
