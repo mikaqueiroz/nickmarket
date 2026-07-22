@@ -1,0 +1,13 @@
+{
+  "projects": {},
+  "targets": {
+    "nickmarket-prologapp": {
+      "hosting": {
+        "nickmarket": [
+          "nickmarket"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

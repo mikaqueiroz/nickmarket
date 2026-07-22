@@ -10,7 +10,7 @@ extensão documentados para módulos futuros.
 
 ## Testar agora (versão web)
 
-Sem precisar instalar nada: **https://nickmarket-prologapp.web.app**
+Sem precisar instalar nada: **https://nickmarket.web.app**
 
 Basta criar uma conta (e-mail/senha ou Google) e criar/entrar numa casa com um código de convite.
 Essa é a mesma base de código publicada no Firebase Hosting a partir de `flutter build web` — ótima
@@ -55,7 +55,9 @@ os comandos `flutter`, `dart`, `adb`.
 - Deploy de regras/índices: `firebase deploy --only firestore:rules,firestore:indexes,storage` (a
   partir da raiz do projeto, usando o `firebase.json` já presente).
 - Deploy da versão web (Hosting): `flutter build web --release && firebase deploy --only hosting`
-  — publica em https://nickmarket-prologapp.web.app.
+  — publica em https://nickmarket.web.app. O hosting usa um site adicional chamado `nickmarket`
+  (em vez do site padrão `nickmarket-prologapp`, que teria esse nome na URL) — mapeamento em
+  `.firebaserc` e `"target": "nickmarket"` em `firebase.json`.
 
 ## Estrutura de pastas
 
