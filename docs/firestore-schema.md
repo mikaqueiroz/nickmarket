@@ -222,3 +222,25 @@ Se/quando o projeto migrar para o plano Blaze, o plano é mover a denormalizaç�
 Cloud Functions (`onCreate` em `purchaseHistory`), sem mudar o formato dos documentos — só troca
 *quem* escreve `stats.*`. O Repository Pattern já isola essa lógica numa camada (`PurchaseRepository`)
 para essa migração ser só uma troca de implementação, não um refactor de features.
+
+## Lições aprendidas: Security Rules só aparecem com Firestore de verdade
+
+Os testes automatizados usam `fake_cloud_firestore`, que **não aplica Security Rules** — por isso
+dois bugs só apareceram ao testar contra o projeto Firebase real (nunca em CI):
+
+1. **Criar household com `WriteBatch`**: a escrita do household e do documento de
+   `invites/{code}` estavam no mesmo `batch()`. A regra de `invites` exige que o household já
+   exista e tenha o usuário como membro (`isHouseholdMember`) — mas, dentro de um mesmo batch, cada
+   escrita é avaliada contra o estado do banco *antes* do commit, então o household "ainda não
+   existia" na hora de validar o invite. Corrigido em
+   [`HouseholdRepositoryImpl.createHousehold`](../lib/features/household/data/repositories/household_repository_impl.dart):
+   duas escritas sequenciais (`await`, não `batch()`) em vez de uma atômica.
+2. **Listar households do usuário (`allow read` em `households/{householdId}`)**: a regra usava a
+   função `isHouseholdMember(householdId)`, que faz um `get()` no próprio documento. Isso funciona
+   para ler um documento específico, mas o Firestore nega permissão quando a mesma regra é avaliada
+   para uma **query/list** (ex.: `.where('memberIds', arrayContains: uid)`). A correção foi trocar
+   para `resource.data.memberIds` direto (sem `get()`) nessa regra específica — funciona igual para
+   `get` e `list`. Ver [firebase/firestore.rules](../firebase/firestore.rules).
+
+Ao escrever uma regra nova que dependa de `get()`/`exists()`, sempre testar o caminho de **lista**
+(não só leitura de um doc por id) contra o Firestore real antes de considerar pronto.

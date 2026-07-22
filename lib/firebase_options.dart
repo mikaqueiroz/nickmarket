@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -56,13 +53,21 @@ class DefaultFirebaseOptions {
     projectId: 'nickmarket-prologapp',
     storageBucket: 'nickmarket-prologapp.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyDJyR1UlnQj0NkgZJ8GLId03SInwTwSS80',
     appId: '1:26547907664:ios:87e5cdfdc59fe170c47555',
     messagingSenderId: '26547907664',
     projectId: 'nickmarket-prologapp',
     storageBucket: 'nickmarket-prologapp.firebasestorage.app',
+    iosClientId: '26547907664-7oqge2o6jv420n2et1h86ed248gqve7p.apps.googleusercontent.com',
     iosBundleId: 'com.prologapp.nickmarket',
+  );
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyAaka0NLoOnLjMl78gVU_nIm94bRNadifo',
+    appId: '1:26547907664:web:ebdc95a45060ba17c47555',
+    messagingSenderId: '26547907664',
+    projectId: 'nickmarket-prologapp',
+    authDomain: 'nickmarket-prologapp.firebaseapp.com',
+    storageBucket: 'nickmarket-prologapp.firebasestorage.app',
   );
 }

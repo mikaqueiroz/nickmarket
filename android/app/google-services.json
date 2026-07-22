@@ -12,7 +12,12 @@
           "package_name": "com.prologapp.nickmarket"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "26547907664-i6qdpmh3uqjqsshmajj38gemn1d224p9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyC5ZWZjRFZWT9u1P1KM7RGzyrfstWF7zjQ"
@@ -20,7 +25,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "26547907664-i6qdpmh3uqjqsshmajj38gemn1d224p9.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "26547907664-7oqge2o6jv420n2et1h86ed248gqve7p.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.prologapp.nickmarket"
+              }
+            }
+          ]
         }
       }
     }

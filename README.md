@@ -8,13 +8,24 @@ shopping lists, sessões de compra com motor de descontos, captura de preço por
 on-device), histórico/dashboards, relatórios & notificações, offline/paginação/testes, e pontos de
 extensão documentados para módulos futuros.
 
+## Testar agora (versão web)
+
+Sem precisar instalar nada: **https://nickmarket-prologapp.web.app**
+
+Basta criar uma conta (e-mail/senha ou Google) e criar/entrar numa casa com um código de convite.
+Essa é a mesma base de código publicada no Firebase Hosting a partir de `flutter build web` — ótima
+para testar convidados rapidamente, mas com uma limitação: a captura de preço por foto (OCR/ML Kit)
+só funciona no app instalado num celular Android/iOS, não no navegador.
+
 ## Stack e decisões
 
 - **Bundle/App ID**: `com.prologapp.nickmarket` (Android e iOS).
 - **Firebase**: projeto `nickmarket-prologapp`, plano **Spark** (free) — sem Cloud Functions. A
   regra de bloqueio "sem preço não marca como comprado" é validada em
   [firebase/firestore.rules](firebase/firestore.rules), não só no client.
-- **Plataformas**: Android primeiro; iOS entra quando houver Mac/CI disponível.
+- **Plataformas**: Android primeiro; iOS entra quando houver Mac/CI disponível. Web foi habilitada
+  à parte (`flutter create . --platforms web` + `flutterfire configure`) só para facilitar teste
+  rápido via link — não é o alvo principal, e não tem OCR/captura de foto.
 - **OCR/IA**: ML Kit on-device (Fase 4) — nenhum scanner de código de barras em lugar nenhum do app.
 - **Notificações**: sem Cloud Functions — disparadas pelo client no momento do evento (ver
   [docs/firestore-schema.md](docs/firestore-schema.md) e a feature `notifications`).
@@ -27,6 +38,7 @@ extensão documentados para módulos futuros.
 ```bash
 flutter pub get
 flutter run           # dispositivo/emulador Android conectado
+flutter run -d chrome  # versão web (sem OCR)
 flutter analyze
 flutter test
 ```
@@ -38,10 +50,12 @@ os comandos `flutter`, `dart`, `adb`.
 ## Firebase
 
 - Console: https://console.firebase.google.com/project/nickmarket-prologapp/overview
-- `lib/firebase_options.dart` foi gerado via `flutterfire configure` (Android + iOS).
+- `lib/firebase_options.dart` foi gerado via `flutterfire configure` (Android, iOS e Web).
 - Para reconfigurar ou adicionar uma plataforma: `flutterfire configure --project=nickmarket-prologapp`.
 - Deploy de regras/índices: `firebase deploy --only firestore:rules,firestore:indexes,storage` (a
   partir da raiz do projeto, usando o `firebase.json` já presente).
+- Deploy da versão web (Hosting): `flutter build web --release && firebase deploy --only hosting`
+  — publica em https://nickmarket-prologapp.web.app.
 
 ## Estrutura de pastas
 

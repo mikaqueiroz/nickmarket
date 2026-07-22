@@ -19,7 +19,7 @@ migrate_working_dir/
 .idea/
 
 # Claude Code local settings (personal/session-specific, not shared)
-.claude/settings.local.json
+.claude/
 
 # The .vscode folder contains launch configuration and tasks you configure in
 # VS Code which you may wish to be included in version control, so this line
@@ -46,3 +46,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Firebase CLI local cache (hosting deploy metadata, not source)
+.firebase/

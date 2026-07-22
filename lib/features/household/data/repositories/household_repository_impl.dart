@@ -59,8 +59,11 @@ class HouseholdRepositoryImpl implements HouseholdRepository {
       }
 
       final now = FieldValue.serverTimestamp();
-      final batch = _firestore.batch();
-      batch.set(docRef, {
+      // Gravações sequenciais (não em batch): a regra de segurança de `invites` exige que o
+      // household já exista e tenha o usuário como membro no momento da escrita — em um batch,
+      // as duas escritas são avaliadas contra o estado do banco antes do commit, então o
+      // household ainda "não existiria" na hora de validar a criação do invite.
+      await docRef.set({
         'name': name,
         'ownerId': ownerUid,
         'memberIds': [ownerUid],
@@ -76,8 +79,7 @@ class HouseholdRepositoryImpl implements HouseholdRepository {
         'createdAt': now,
         'updatedAt': now,
       });
-      batch.set(_invites.doc(inviteCode), {'householdId': docRef.id, 'createdAt': now});
-      await batch.commit();
+      await _invites.doc(inviteCode).set({'householdId': docRef.id, 'createdAt': now});
 
       return Result.ok(
         Household(
