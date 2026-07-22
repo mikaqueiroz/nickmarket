@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/nickmarket_theme_extension.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../household/presentation/providers/household_providers.dart';
+import '../../../notifications/domain/entities/app_notification.dart';
+import '../../../notifications/presentation/providers/notification_providers.dart';
 import '../../../photo_capture/domain/label_scan_result.dart';
 import '../../../photo_capture/presentation/pages/scan_page.dart';
 import '../../../purchase_history/domain/discount.dart';
@@ -29,7 +32,26 @@ class ShoppingSessionPage extends ConsumerWidget {
         actions: [
           TextButton(
             onPressed: () async {
+              final user = ref.read(authStateProvider).value;
               await ref.read(shoppingSessionRepositoryProvider).completeSession(householdId, activeSession.id);
+
+              final household = await ref.read(householdRepositoryProvider).watchHousehold(householdId).first;
+              if (household != null && user != null) {
+                final others = household.memberIds.where((id) => id != user.uid).toList();
+                if (others.isNotEmpty) {
+                  await ref
+                      .read(notificationRepositoryProvider)
+                      .notifyUsers(
+                        others,
+                        householdId: householdId,
+                        type: NotificationType.sessionCompleted,
+                        title: 'Sessão concluída',
+                        body: 'Compra no ${activeSession.marketName} registrada: '
+                            'R\$ ${activeSession.totalSpent.toStringAsFixed(2)}',
+                      );
+                }
+              }
+
               if (context.mounted) Navigator.of(context).pop();
             },
             child: const Text('Concluir'),
@@ -304,6 +326,8 @@ class _RegisterProductFormState extends ConsumerState<_RegisterProductForm> {
     if (user == null) return;
     setState(() => _isSaving = true);
 
+    final household = await ref.read(householdRepositoryProvider).watchHousehold(widget.householdId).first;
+
     final result = await ref
         .read(registerPurchaseUseCaseProvider)
         .call(
@@ -317,6 +341,7 @@ class _RegisterProductFormState extends ConsumerState<_RegisterProductForm> {
           unit: 'un',
           purchasedBy: user.uid,
           discounts: _discounts,
+          householdMemberIds: household?.memberIds ?? const [],
         );
 
     if (!mounted) return;

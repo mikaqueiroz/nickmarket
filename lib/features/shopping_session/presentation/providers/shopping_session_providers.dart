@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/firebase/firebase_providers.dart';
+import '../../../notifications/presentation/providers/notification_providers.dart';
 import '../../../product/presentation/providers/product_providers.dart';
 import '../../../purchase_history/presentation/providers/purchase_history_providers.dart';
 import '../../../shopping_list/presentation/providers/shopping_list_providers.dart';
@@ -40,5 +41,6 @@ final registerPurchaseUseCaseProvider = Provider<RegisterPurchaseUseCase>((ref) 
     purchaseHistoryRepository: ref.watch(purchaseHistoryRepositoryProvider),
     sessionRepository: ref.watch(shoppingSessionRepositoryProvider),
     shoppingListRepository: ref.watch(shoppingListRepositoryProvider),
+    notificationRepository: ref.watch(notificationRepositoryProvider),
   );
 });

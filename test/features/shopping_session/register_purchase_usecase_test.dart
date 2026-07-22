@@ -1,5 +1,6 @@
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nickmarket/features/notifications/data/repositories/notification_repository_impl.dart';
 import 'package:nickmarket/features/product/data/repositories/product_repository_impl.dart';
 import 'package:nickmarket/features/purchase_history/data/repositories/purchase_history_repository_impl.dart';
 import 'package:nickmarket/features/purchase_history/domain/discount.dart';
@@ -15,6 +16,7 @@ void main() {
     late PurchaseHistoryRepositoryImpl purchaseHistoryRepository;
     late ShoppingSessionRepositoryImpl sessionRepository;
     late ShoppingListRepositoryImpl shoppingListRepository;
+    late NotificationRepositoryImpl notificationRepository;
     late RegisterPurchaseUseCase useCase;
     const householdId = 'casa-almeida';
 
@@ -24,11 +26,13 @@ void main() {
       purchaseHistoryRepository = PurchaseHistoryRepositoryImpl(firestore);
       sessionRepository = ShoppingSessionRepositoryImpl(firestore);
       shoppingListRepository = ShoppingListRepositoryImpl(firestore);
+      notificationRepository = NotificationRepositoryImpl(firestore);
       useCase = RegisterPurchaseUseCase(
         productRepository: productRepository,
         purchaseHistoryRepository: purchaseHistoryRepository,
         sessionRepository: sessionRepository,
         shoppingListRepository: shoppingListRepository,
+        notificationRepository: notificationRepository,
       );
     });
 
@@ -89,6 +93,47 @@ void main() {
       final updatedSession = await sessionRepository.watchActiveSession(householdId).first;
       expect(updatedSession!.itemCount, 1);
       expect(updatedSession.totalSpent, closeTo(record.finalPrice, 0.01));
+    });
+
+    test('notifica os membros do household quando o preço bate um novo mínimo histórico', () async {
+      final sessionResult = await sessionRepository.startSession(
+        householdId,
+        marketId: 'extra-id',
+        marketName: 'Extra',
+      );
+      final session = sessionResult.when(ok: (s) => s, err: (_) => throw StateError('esperava Ok'));
+
+      // Primeira compra estabelece um preço-base de R$ 12.
+      await useCase.call(
+        householdId,
+        sessionId: session.id,
+        productName: 'Café Melitta 500g',
+        marketId: 'extra-id',
+        marketName: 'Extra',
+        originalPrice: 12,
+        quantity: 1,
+        unit: 'un',
+        purchasedBy: 'nick-uid',
+        householdMemberIds: ['nick-uid', 'marina-uid'],
+      );
+
+      // Segunda compra, bem mais barata: deve gerar notificação de mínimo.
+      await useCase.call(
+        householdId,
+        sessionId: session.id,
+        productName: 'Café Melitta 500g',
+        marketId: 'extra-id',
+        marketName: 'Extra',
+        originalPrice: 8,
+        quantity: 1,
+        unit: 'un',
+        purchasedBy: 'nick-uid',
+        householdMemberIds: ['nick-uid', 'marina-uid'],
+      );
+
+      final marinaNotifications = await notificationRepository.watchNotifications('marina-uid').first;
+      expect(marinaNotifications, hasLength(1));
+      expect(marinaNotifications.single.title, 'Novo preço mínimo!');
     });
   });
 }

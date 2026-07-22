@@ -22,6 +22,13 @@ class ShoppingSessionRepositoryImpl implements ShoppingSessionRepository {
   }
 
   @override
+  Stream<List<ShoppingSession>> watchAllSessions(String householdId) {
+    return _sessions(householdId).snapshots().map(
+      (snap) => snap.docs.map((doc) => ShoppingSessionModel.fromDoc(doc).toEntity()).toList(),
+    );
+  }
+
+  @override
   Stream<List<ShoppingSession>> watchForMarket(String householdId, String marketId) {
     return _sessions(householdId).where('marketId', isEqualTo: marketId).snapshots().map(
       (snap) => snap.docs.map((doc) => ShoppingSessionModel.fromDoc(doc).toEntity()).toList(),

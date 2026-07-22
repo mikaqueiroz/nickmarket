@@ -6,7 +6,10 @@ import '../../../../core/theme/nickmarket_theme_extension.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../market/presentation/pages/markets_page.dart';
 import '../../../market/presentation/providers/market_providers.dart';
+import '../../../notifications/presentation/pages/notifications_page.dart';
+import '../../../notifications/presentation/providers/notification_providers.dart';
 import '../../../product/presentation/pages/products_page.dart';
+import '../../../reports/presentation/pages/reports_page.dart';
 import '../../../shopping_list/presentation/pages/shopping_lists_page.dart';
 import '../../../shopping_session/presentation/pages/shopping_session_page.dart';
 import '../../../shopping_session/presentation/providers/shopping_session_providers.dart';
@@ -28,10 +31,34 @@ class HouseholdHomePage extends ConsumerWidget {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
+    final unreadCount = ref.watch(unreadNotificationCountProvider(user.uid));
+
     return Scaffold(
       appBar: AppBar(
         title: Text(household.name),
         actions: [
+          Stack(
+            alignment: Alignment.center,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.notifications_outlined),
+                tooltip: 'Notificações',
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => NotificationsPage(uid: user.uid)),
+                ),
+              ),
+              if (unreadCount > 0)
+                Positioned(
+                  top: 10,
+                  right: 10,
+                  child: Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(color: tokens.palette.red, shape: BoxShape.circle),
+                  ),
+                ),
+            ],
+          ),
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Sair da conta',
@@ -77,6 +104,18 @@ class HouseholdHomePage extends ConsumerWidget {
                     title: const Text('Mercados'),
                     onTap: () => Navigator.of(context).push(
                       MaterialPageRoute(builder: (_) => MarketsPage(householdId: household.id)),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Card(
+                  child: ListTile(
+                    leading: const Text('📊', style: TextStyle(fontSize: 22)),
+                    title: const Text('Relatórios'),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => ReportsPage(householdId: household.id)),
                     ),
                   ),
                 ),

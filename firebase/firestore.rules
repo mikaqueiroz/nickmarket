@@ -55,8 +55,16 @@ service cloud.firestore {
         allow read, write: if isOwner(uid);
       }
 
+      // Notificações: o dono só lê/marca como lida/apaga as suas. A escrita
+      // (create) pode vir de QUALQUER outro membro do mesmo household — é
+      // assim que o client espalha "novo membro"/"sessão concluída"/"novo
+      // mínimo" pros outros, sem Cloud Functions. `householdId` no próprio
+      // documento é o que amarra a notificação a um household de verdade,
+      // pra não virar um jeito de mandar notificação pra qualquer uid.
       match /notifications/{notificationId} {
-        allow read, write: if isOwner(uid);
+        allow read, update, delete: if isOwner(uid);
+        allow create: if isHouseholdMember(request.resource.data.householdId)
+          && uid in household(request.resource.data.householdId).memberIds;
       }
     }
 

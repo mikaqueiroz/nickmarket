@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/presentation/providers/auth_providers.dart';
 import '../../../category/presentation/providers/category_providers.dart';
+import '../../../notifications/domain/entities/app_notification.dart';
+import '../../../notifications/presentation/providers/notification_providers.dart';
 import '../providers/household_providers.dart';
 
 /// Tela mostrada para um usuário autenticado que ainda não pertence a
@@ -51,6 +53,24 @@ class _CreateOrJoinHouseholdPageState extends ConsumerState<CreateOrJoinHousehol
     if (!_isJoining) {
       await result.when(
         ok: (household) => ref.read(categoryRepositoryProvider).seedDefaultsIfEmpty(household.id),
+        err: (_) async {},
+      );
+    } else {
+      await result.when(
+        ok: (household) {
+          final displayName = user.displayName ?? user.email ?? 'Alguém';
+          final existingMembers = household.memberIds.where((id) => id != user.uid).toList();
+          if (existingMembers.isEmpty) return Future.value();
+          return ref
+              .read(notificationRepositoryProvider)
+              .notifyUsers(
+                existingMembers,
+                householdId: household.id,
+                type: NotificationType.memberJoined,
+                title: 'Novo membro',
+                body: '$displayName entrou em ${household.name}',
+              );
+        },
         err: (_) async {},
       );
     }
