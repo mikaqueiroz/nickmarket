@@ -4,11 +4,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/nickmarket_theme_extension.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../shopping_list/presentation/pages/shopping_lists_page.dart';
 import '../providers/household_providers.dart';
 
-/// Placeholder de "Início" pós-login+household — a Fase 2 substitui o corpo
-/// desta tela pelas listas de compras de verdade; o que importa aqui é provar
-/// que o fluxo login → household → app autenticado funciona ponta a ponta.
+/// "Início" do household — Fase 2 adiciona o acesso às listas de compras;
+/// o resto (dashboard com economia/receitas etc.) fica pra fases futuras.
 class HouseholdHomePage extends ConsumerWidget {
   const HouseholdHomePage({super.key});
 
@@ -37,6 +37,18 @@ class HouseholdHomePage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
+          Card(
+            color: tokens.palette.greenTint,
+            child: ListTile(
+              leading: Text('📝', style: const TextStyle(fontSize: 22)),
+              title: const Text('Listas de compras'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => ShoppingListsPage(householdId: household.id)),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
           Text('Membros', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
           ...household.members.map(

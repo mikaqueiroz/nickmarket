@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../category/presentation/providers/category_providers.dart';
 import '../providers/household_providers.dart';
 
 /// Tela mostrada para um usuário autenticado que ainda não pertence a
@@ -46,6 +47,13 @@ class _CreateOrJoinHouseholdPageState extends ConsumerState<CreateOrJoinHousehol
             ownerDisplayName: user.displayName ?? user.email ?? 'Sem nome',
             ownerPhotoUrl: user.photoUrl,
           );
+
+    if (!_isJoining) {
+      await result.when(
+        ok: (household) => ref.read(categoryRepositoryProvider).seedDefaultsIfEmpty(household.id),
+        err: (_) async {},
+      );
+    }
 
     if (!mounted) return;
     setState(() => _isLoading = false);
