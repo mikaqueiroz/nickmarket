@@ -14,6 +14,7 @@ class PurchaseRecord {
     required this.effectivePricePerUnit,
     required this.savingsAmount,
     required this.purchasedBy,
+    required this.purchasedAt,
     this.sessionId,
     this.listItemId,
   });
@@ -30,6 +31,7 @@ class PurchaseRecord {
   final double effectivePricePerUnit;
   final double savingsAmount;
   final String purchasedBy;
+  final DateTime purchasedAt;
   final String? sessionId;
   final String? listItemId;
 }

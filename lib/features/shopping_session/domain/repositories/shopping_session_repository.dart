@@ -6,6 +6,10 @@ abstract class ShoppingSessionRepository {
   /// assume no máximo uma sessão ativa por household de cada vez).
   Stream<ShoppingSession?> watchActiveSession(String householdId);
 
+  /// Todas as sessões (ativas ou concluídas) já feitas neste mercado — usado
+  /// pelo dashboard do mercado (visitas, ticket médio, economia média).
+  Stream<List<ShoppingSession>> watchForMarket(String householdId, String marketId);
+
   Future<Result<ShoppingSession>> startSession(
     String householdId, {
     required String marketId,

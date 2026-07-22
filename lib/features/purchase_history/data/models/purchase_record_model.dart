@@ -16,6 +16,7 @@ class PurchaseRecordModel {
     required this.effectivePricePerUnit,
     required this.savingsAmount,
     required this.purchasedBy,
+    required this.purchasedAt,
     this.sessionId,
     this.listItemId,
   });
@@ -32,11 +33,13 @@ class PurchaseRecordModel {
   final double effectivePricePerUnit;
   final double savingsAmount;
   final String purchasedBy;
+  final DateTime purchasedAt;
   final String? sessionId;
   final String? listItemId;
 
   factory PurchaseRecordModel.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final data = doc.data()!;
+    final purchasedAt = data['purchasedAt'];
     return PurchaseRecordModel(
       id: doc.id,
       productId: data['productId'] as String,
@@ -50,6 +53,9 @@ class PurchaseRecordModel {
       effectivePricePerUnit: (data['effectivePricePerUnit'] as num).toDouble(),
       savingsAmount: (data['savingsAmount'] as num).toDouble(),
       purchasedBy: data['purchasedBy'] as String,
+      // Logo após escrever, o servidor ainda não resolveu o FieldValue.serverTimestamp()
+      // no snapshot local — cai aqui só nesse instante entre o `add()` e o próximo fetch.
+      purchasedAt: purchasedAt is Timestamp ? purchasedAt.toDate() : DateTime.now(),
       sessionId: data['sessionId'] as String?,
       listItemId: data['listItemId'] as String?,
     );
@@ -68,6 +74,7 @@ class PurchaseRecordModel {
     effectivePricePerUnit: effectivePricePerUnit,
     savingsAmount: savingsAmount,
     purchasedBy: purchasedBy,
+    purchasedAt: purchasedAt,
     sessionId: sessionId,
     listItemId: listItemId,
   );

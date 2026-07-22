@@ -17,6 +17,23 @@ final activeSessionProvider = StreamProvider.family<ShoppingSession?, String>((r
   return ref.watch(shoppingSessionRepositoryProvider).watchActiveSession(householdId);
 });
 
+class MarketSessionsArg {
+  const MarketSessionsArg(this.householdId, this.marketId);
+  final String householdId;
+  final String marketId;
+
+  @override
+  bool operator ==(Object other) =>
+      other is MarketSessionsArg && other.householdId == householdId && other.marketId == marketId;
+
+  @override
+  int get hashCode => Object.hash(householdId, marketId);
+}
+
+final marketSessionsProvider = StreamProvider.family<List<ShoppingSession>, MarketSessionsArg>((ref, arg) {
+  return ref.watch(shoppingSessionRepositoryProvider).watchForMarket(arg.householdId, arg.marketId);
+});
+
 final registerPurchaseUseCaseProvider = Provider<RegisterPurchaseUseCase>((ref) {
   return RegisterPurchaseUseCase(
     productRepository: ref.watch(productRepositoryProvider),

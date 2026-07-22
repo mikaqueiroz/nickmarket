@@ -51,6 +51,13 @@ class PurchaseHistoryRepositoryImpl implements PurchaseHistoryRepository {
   }
 
   @override
+  Stream<List<PurchaseRecord>> watchAll(String householdId) {
+    return _history(householdId).orderBy('purchasedAt', descending: true).snapshots().map(
+      (snap) => snap.docs.map((doc) => PurchaseRecordModel.fromDoc(doc).toEntity()).toList(),
+    );
+  }
+
+  @override
   Future<Result<PurchaseRecord>> record(
     String householdId, {
     required String productId,
@@ -107,6 +114,7 @@ class PurchaseHistoryRepositoryImpl implements PurchaseHistoryRepository {
           effectivePricePerUnit: calc.effectivePricePerUnit,
           savingsAmount: calc.savingsAmount,
           purchasedBy: purchasedBy,
+          purchasedAt: DateTime.now(),
           sessionId: sessionId,
           listItemId: listItemId,
         ),

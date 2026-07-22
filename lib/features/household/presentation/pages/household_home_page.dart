@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/nickmarket_theme_extension.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../market/presentation/pages/markets_page.dart';
 import '../../../market/presentation/providers/market_providers.dart';
+import '../../../product/presentation/pages/products_page.dart';
 import '../../../shopping_list/presentation/pages/shopping_lists_page.dart';
 import '../../../shopping_session/presentation/pages/shopping_session_page.dart';
 import '../../../shopping_session/presentation/providers/shopping_session_providers.dart';
@@ -53,6 +55,34 @@ class HouseholdHomePage extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           _SessionCard(householdId: household.id),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: Card(
+                  child: ListTile(
+                    leading: const Text('📦', style: TextStyle(fontSize: 22)),
+                    title: const Text('Produtos'),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => ProductsPage(householdId: household.id)),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Card(
+                  child: ListTile(
+                    leading: const Text('🏪', style: TextStyle(fontSize: 22)),
+                    title: const Text('Mercados'),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => MarketsPage(householdId: household.id)),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 20),
           Text('Membros', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),

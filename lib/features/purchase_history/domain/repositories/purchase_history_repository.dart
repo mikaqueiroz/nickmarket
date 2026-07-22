@@ -7,6 +7,11 @@ abstract class PurchaseHistoryRepository {
 
   Stream<List<PurchaseRecord>> watchForMarket(String householdId, String marketId);
 
+  /// Todo o histórico do household — usado pelos dashboards da Fase 5 para
+  /// comparações entre mercados/categorias (ex.: "esta categoria está mais
+  /// barata aqui do que a média geral").
+  Stream<List<PurchaseRecord>> watchAll(String householdId);
+
   /// Grava um registro no ledger (nunca editado depois) e devolve o registro
   /// criado, já com o cálculo do [DiscountEngine] aplicado.
   Future<Result<PurchaseRecord>> record(
