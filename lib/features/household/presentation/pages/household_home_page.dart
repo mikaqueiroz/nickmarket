@@ -4,7 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/nickmarket_theme_extension.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../market/presentation/providers/market_providers.dart';
 import '../../../shopping_list/presentation/pages/shopping_lists_page.dart';
+import '../../../shopping_session/presentation/pages/shopping_session_page.dart';
+import '../../../shopping_session/presentation/providers/shopping_session_providers.dart';
 import '../providers/household_providers.dart';
 
 /// "Início" do household — Fase 2 adiciona o acesso às listas de compras;
@@ -48,6 +51,8 @@ class HouseholdHomePage extends ConsumerWidget {
               ),
             ),
           ),
+          const SizedBox(height: 12),
+          _SessionCard(householdId: household.id),
           const SizedBox(height: 20),
           Text('Membros', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
@@ -115,6 +120,92 @@ class HouseholdHomePage extends ConsumerWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _SessionCard extends ConsumerWidget {
+  const _SessionCard({required this.householdId});
+  final String householdId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tokens = Theme.of(context).extension<NickMarketColors>()!;
+    final activeSession = ref.watch(activeSessionProvider(householdId)).value;
+
+    if (activeSession != null) {
+      return Card(
+        color: tokens.palette.amberTint,
+        child: ListTile(
+          leading: const Text('🏪', style: TextStyle(fontSize: 22)),
+          title: Text('Sessão em ${activeSession.marketName}'),
+          subtitle: Text('${activeSession.itemCount} produtos registrados · continuar'),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => ShoppingSessionPage(householdId: householdId, session: activeSession),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Card(
+      child: ListTile(
+        leading: const Text('🏪', style: TextStyle(fontSize: 22)),
+        title: const Text('Iniciar sessão de compras'),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => _startSession(context, ref),
+      ),
+    );
+  }
+
+  Future<void> _startSession(BuildContext context, WidgetRef ref) async {
+    final controller = TextEditingController();
+    final marketName = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Em qual mercado?'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(labelText: 'Nome do mercado'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, controller.text.trim()),
+            child: const Text('Iniciar'),
+          ),
+        ],
+      ),
+    );
+    if (marketName == null || marketName.isEmpty) return;
+
+    final user = ref.read(authStateProvider).value;
+    if (user == null) return;
+
+    final marketResult = await ref
+        .read(marketRepositoryProvider)
+        .findOrCreateByName(householdId, marketName, createdBy: user.uid);
+    final market = marketResult.when(ok: (m) => m, err: (_) => null);
+    if (market == null || !context.mounted) return;
+
+    final sessionResult = await ref
+        .read(shoppingSessionRepositoryProvider)
+        .startSession(householdId, marketId: market.id, marketName: market.name);
+
+    sessionResult.when(
+      ok: (session) {
+        if (!context.mounted) return;
+        Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => ShoppingSessionPage(householdId: householdId, session: session)),
+        );
+      },
+      err: (failure) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(failure.message)));
+      },
     );
   }
 }
