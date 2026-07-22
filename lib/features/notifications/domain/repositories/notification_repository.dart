@@ -4,6 +4,14 @@ import '../entities/app_notification.dart';
 abstract class NotificationRepository {
   Stream<List<AppNotification>> watchNotifications(String uid);
 
+  /// Paginado (sem tempo real) — usado pela tela de listagem; o badge de não
+  /// lidas continua usando [watchNotifications] pra atualizar na hora.
+  Future<List<AppNotification>> fetchNotificationsPage(
+    String uid, {
+    int limit = 20,
+    DateTime? startAfterCreatedAt,
+  });
+
   Future<Result<void>> markAsRead(String uid, String notificationId);
 
   /// Escreve a mesma notificação na caixa de entrada de cada uid — sem Cloud

@@ -22,6 +22,20 @@ class NotificationRepositoryImpl implements NotificationRepository {
   }
 
   @override
+  Future<List<AppNotification>> fetchNotificationsPage(
+    String uid, {
+    int limit = 20,
+    DateTime? startAfterCreatedAt,
+  }) async {
+    var query = _notifications(uid).orderBy('createdAt', descending: true).limit(limit);
+    if (startAfterCreatedAt != null) {
+      query = query.startAfter([Timestamp.fromDate(startAfterCreatedAt)]);
+    }
+    final snap = await query.get();
+    return snap.docs.map((doc) => AppNotificationModel.fromDoc(doc).toEntity()).toList();
+  }
+
+  @override
   Future<Result<void>> markAsRead(String uid, String notificationId) async {
     try {
       await _notifications(uid).doc(notificationId).update({'read': true});

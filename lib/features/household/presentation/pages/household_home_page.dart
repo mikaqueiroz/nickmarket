@@ -10,6 +10,7 @@ import '../../../notifications/presentation/pages/notifications_page.dart';
 import '../../../notifications/presentation/providers/notification_providers.dart';
 import '../../../product/presentation/pages/products_page.dart';
 import '../../../reports/presentation/pages/reports_page.dart';
+import '../../../settings/presentation/pages/settings_page.dart';
 import '../../../shopping_list/presentation/pages/shopping_lists_page.dart';
 import '../../../shopping_session/presentation/pages/shopping_session_page.dart';
 import '../../../shopping_session/presentation/providers/shopping_session_providers.dart';
@@ -60,9 +61,11 @@ class HouseholdHomePage extends ConsumerWidget {
             ],
           ),
           IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'Sair da conta',
-            onPressed: () => ref.read(authRepositoryProvider).signOut(),
+            icon: const Icon(Icons.settings_outlined),
+            tooltip: 'Ajustes',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => SettingsPage(uid: user.uid)),
+            ),
           ),
         ],
       ),

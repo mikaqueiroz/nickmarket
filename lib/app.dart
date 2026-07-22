@@ -7,18 +7,22 @@ import 'features/auth/presentation/providers/auth_providers.dart';
 import 'features/household/presentation/pages/create_or_join_household_page.dart';
 import 'features/household/presentation/pages/household_home_page.dart';
 import 'features/household/presentation/providers/household_providers.dart';
+import 'features/settings/presentation/providers/settings_providers.dart';
 
-class NickMarketApp extends StatelessWidget {
+class NickMarketApp extends ConsumerWidget {
   const NickMarketApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final uid = ref.watch(authStateProvider).value?.uid;
+    final themeMode = uid == null ? ThemeMode.system : ref.watch(userSettingsProvider(uid)).value?.themeMode;
+
     return MaterialApp(
       title: 'NickMarket',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
+      themeMode: themeMode ?? ThemeMode.system,
       home: const _RootRouter(),
     );
   }

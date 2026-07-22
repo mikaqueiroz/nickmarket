@@ -22,6 +22,20 @@ class ProductRepositoryImpl implements ProductRepository {
   }
 
   @override
+  Future<List<Product>> fetchProductsPage(
+    String householdId, {
+    int limit = 20,
+    String? startAfterName,
+  }) async {
+    var query = _products(householdId).orderBy('name').limit(limit);
+    if (startAfterName != null) {
+      query = query.startAfter([startAfterName]);
+    }
+    final snap = await query.get();
+    return snap.docs.map((doc) => ProductModel.fromDoc(doc).toEntity()).toList();
+  }
+
+  @override
   Stream<Product?> watchProduct(String householdId, String productId) {
     return _products(householdId).doc(productId).snapshots().map(
       (doc) => doc.exists ? ProductModel.fromDoc(doc).toEntity() : null,

@@ -21,6 +21,7 @@ class ShoppingListsPage extends ConsumerWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.add),
+            tooltip: 'Nova lista',
             onPressed: () => _createList(context, ref),
           ),
         ],
