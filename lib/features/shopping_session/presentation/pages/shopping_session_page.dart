@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/nickmarket_theme_extension.dart';
 import '../../../auth/presentation/providers/auth_providers.dart';
+import '../../../photo_capture/domain/label_scan_result.dart';
+import '../../../photo_capture/presentation/pages/scan_page.dart';
 import '../../../purchase_history/domain/discount.dart';
 import '../../../purchase_history/domain/discount_engine.dart';
 import '../../domain/entities/shopping_session.dart';
@@ -158,8 +160,17 @@ class _RegisterProductFormState extends ConsumerState<_RegisterProductForm> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Registrar produto', style: theme.textTheme.titleMedium),
-            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(child: Text('Registrar produto', style: theme.textTheme.titleMedium)),
+                TextButton.icon(
+                  onPressed: _isSaving ? null : _scanLabel,
+                  icon: const Text('📸'),
+                  label: const Text('Fotografar'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
             TextField(
               controller: _nameController,
               decoration: const InputDecoration(labelText: 'Nome do produto'),
@@ -269,6 +280,23 @@ class _RegisterProductFormState extends ConsumerState<_RegisterProductForm> {
         ),
       ),
     );
+  }
+
+  static final _numericPriceRegex = RegExp(r'\d{1,3}(?:\.\d{3})*,\d{2}');
+
+  Future<void> _scanLabel() async {
+    final result = await Navigator.of(context).push<LabelScanResult>(
+      MaterialPageRoute(builder: (_) => const ScanPage()),
+    );
+    if (result == null) return;
+
+    setState(() {
+      if (result.productName != null) _nameController.text = result.productName!;
+      if (result.price != null) {
+        final match = _numericPriceRegex.firstMatch(result.price!);
+        _priceController.text = match?.group(0) ?? result.price!;
+      }
+    });
   }
 
   Future<void> _save() async {
