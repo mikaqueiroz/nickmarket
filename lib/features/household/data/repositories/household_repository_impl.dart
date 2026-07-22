@@ -120,15 +120,12 @@ class HouseholdRepositoryImpl implements HouseholdRepository {
       }
       final householdId = inviteDoc.data()!['householdId'] as String;
       final householdRef = _households.doc(householdId);
-      final householdSnap = await householdRef.get();
-      if (!householdSnap.exists) {
-        return const Result.err(NotFoundFailure('Este household não existe mais.'));
-      }
-      final current = HouseholdModel.fromDoc(householdSnap);
-      if (current.memberIds.contains(uid)) {
-        return Result.ok(current.toEntity());
-      }
 
+      // Não lê o household antes de entrar: a regra de leitura só libera pra quem já é
+      // membro, e quem está entrando via convite ainda não é. A autorização de entrar
+      // é checada pela própria regra de `update` (isSelfJoinViaInvite), não por um
+      // `get()` prévio no client — inclusive cobre o caso de já ser membro (a regra
+      // aceita reenviar o mesmo `arrayUnion`, que não muda nada).
       await householdRef.update({
         'memberIds': FieldValue.arrayUnion([uid]),
         'members.$uid': {
