@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/theme/app_theme.dart';
-import 'core/theme/nickmarket_theme_extension.dart';
+import 'features/auth/presentation/pages/login_page.dart';
+import 'features/auth/presentation/providers/auth_providers.dart';
+import 'features/household/presentation/pages/create_or_join_household_page.dart';
+import 'features/household/presentation/pages/household_home_page.dart';
+import 'features/household/presentation/providers/household_providers.dart';
 
 class NickMarketApp extends StatelessWidget {
   const NickMarketApp({super.key});
@@ -14,59 +19,74 @@ class NickMarketApp extends StatelessWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
-      // Placeholder de Fase 0 só para validar os design tokens visualmente;
-      // login e navegação real chegam na Fase 1.
-      home: const _FoundationScreen(),
+      home: const _RootRouter(),
     );
   }
 }
 
-class _FoundationScreen extends StatelessWidget {
-  const _FoundationScreen();
+/// Decide qual tela mostrar com base em quem está logado e se já tem um
+/// household ativo: Login → escolher/criar household → Home. Fase 2 constrói
+/// o conteúdo real da Home; aqui é só o roteamento.
+class _RootRouter extends ConsumerWidget {
+  const _RootRouter();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authState = ref.watch(authStateProvider);
+
+    return authState.when(
+      loading: () => const _LoadingScreen(),
+      error: (_, _) => const LoginPage(),
+      data: (user) {
+        if (user == null) return const LoginPage();
+        return _HouseholdGate(uid: user.uid);
+      },
+    );
+  }
+}
+
+class _HouseholdGate extends ConsumerWidget {
+  const _HouseholdGate({required this.uid});
+
+  final String uid;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final householdsAsync = ref.watch(userHouseholdsProvider(uid));
+
+    return householdsAsync.when(
+      loading: () => const _LoadingScreen(),
+      error: (_, _) => const CreateOrJoinHouseholdPage(),
+      data: (households) {
+        if (households.isEmpty) {
+          return const CreateOrJoinHouseholdPage();
+        }
+
+        final activeId = ref.watch(activeHouseholdIdProvider);
+        final active = activeId != null && households.any((h) => h.id == activeId)
+            ? activeId
+            : households.first.id;
+
+        // Auto-seleciona (household único, ou o primeiro) sem exigir um passo
+        // extra do usuário; trocar de household fica pra quando houver mais
+        // de uma tela para justificar um seletor de verdade.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (ref.read(activeHouseholdIdProvider) != active) {
+            ref.read(activeHouseholdIdProvider.notifier).state = active;
+          }
+        });
+
+        return const HouseholdHomePage();
+      },
+    );
+  }
+}
+
+class _LoadingScreen extends StatelessWidget {
+  const _LoadingScreen();
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final tokens = theme.extension<NickMarketColors>()!;
-
-    return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primary,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Center(
-                  child: Text('🧺', style: TextStyle(fontSize: 28)),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Text.rich(
-                TextSpan(
-                  style: theme.textTheme.headlineSmall,
-                  children: [
-                    const TextSpan(text: 'Nick'),
-                    TextSpan(text: 'Market', style: TextStyle(color: theme.colorScheme.primary)),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                'Fase 0 concluída — Firebase, tema e schema prontos.',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(color: tokens.palette.inkSoft),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+    return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 }
