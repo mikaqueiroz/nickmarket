@@ -1,96 +1,88 @@
 # NickMarket
 
-App colaborativo de lista de compras e histórico de preços por supermercado, para famílias/casais.
-Flutter + Firebase, Clean Architecture, Material 3.
+A collaborative grocery list and price-history app for families and couples, built with **Flutter + Firebase**, Clean Architecture and Material 3.
 
-Todas as 9 fases do roteiro original (0 a 8) estão implementadas: fundação, auth & households,
-shopping lists, sessões de compra com motor de descontos, captura de preço por foto (OCR
-on-device), histórico/dashboards, relatórios & notificações, offline/paginação/testes, e pontos de
-extensão documentados para módulos futuros.
+Household members share shopping lists in real time, record what they paid at each supermarket, and see how prices change over time. Prices can be captured by photographing the shelf label, with on-device OCR.
 
-## Testar agora (versão web)
+🇧🇷 [Leia em português](README.pt-BR.md)
 
-Sem precisar instalar nada: **https://nickmarket.web.app**
+## Try it
 
-Basta criar uma conta (e-mail/senha ou Google) e criar/entrar numa casa com um código de convite.
-Essa é a mesma base de código publicada no Firebase Hosting a partir de `flutter build web` — ótima
-para testar convidados rapidamente, mas com uma limitação: a captura de preço por foto (OCR/ML Kit)
-só funciona no app instalado num celular Android/iOS, não no navegador.
+Web version (no install): **https://nickmarket.web.app**
 
-## Stack e decisões
+Create an account (email/password or Google), then create a household or join one with an invite code. The web build is the same codebase compiled with `flutter build web`; photo price capture (ML Kit OCR) only works in the Android/iOS app.
 
-- **Bundle/App ID**: `com.prologapp.nickmarket` (Android e iOS).
-- **Firebase**: projeto `nickmarket-prologapp`, plano **Spark** (free) — sem Cloud Functions. A
-  regra de bloqueio "sem preço não marca como comprado" é validada em
-  [firebase/firestore.rules](firebase/firestore.rules), não só no client.
-- **Plataformas**: Android primeiro; iOS entra quando houver Mac/CI disponível. Web foi habilitada
-  à parte (`flutter create . --platforms web` + `flutterfire configure`) só para facilitar teste
-  rápido via link — não é o alvo principal, e não tem OCR/captura de foto.
-- **OCR/IA**: ML Kit on-device (Fase 4) — nenhum scanner de código de barras em lugar nenhum do app.
-- **Notificações**: sem Cloud Functions — disparadas pelo client no momento do evento (ver
-  [docs/firestore-schema.md](docs/firestore-schema.md) e a feature `notifications`).
-- **Schema completo do Firestore**: [docs/firestore-schema.md](docs/firestore-schema.md).
-- **Pontos de extensão futuros** (despensa, receitas, orçamento, exportação, multilíngue):
-  [docs/future-modules.md](docs/future-modules.md).
+## Features
 
-## Rodando o projeto
+- **Auth and households:** email/password and Google sign-in, households shared through invite codes.
+- **Shopping lists:** real-time shared checklists, organized by category.
+- **Shopping sessions:** a guided trip through the list, with a **discount engine** that handles promotions while you shop.
+- **Price capture by photo:** on-device OCR (Google ML Kit) reads the shelf label and fills in the price for confirmation.
+- **Price history and dashboards:** per product and per market, so you can see where each item is cheapest.
+- **Reports and notifications:** spending reports and client-triggered notifications.
+- **Offline support:** Firestore offline cache, pagination and tests.
 
-```bash
-flutter pub get
-flutter run           # dispositivo/emulador Android conectado
-flutter run -d chrome  # versão web (sem OCR)
-flutter analyze
-flutter test
-```
+## Tech stack
 
-Variáveis de ambiente já configuradas nesta máquina (`JAVA_HOME`, `ANDROID_HOME`, `PATH` com
-`flutter/bin` e `Android/sdk/platform-tools`) — uma nova sessão de terminal já deve reconhecer
-os comandos `flutter`, `dart`, `adb`.
+| Layer | Choice |
+|---|---|
+| App | Flutter (Android first, iOS ready, web for quick testing) |
+| State management | Riverpod |
+| Backend | Firebase Auth, Cloud Firestore, Cloud Storage (Spark free plan, no Cloud Functions) |
+| OCR | Google ML Kit text recognition, on-device |
+| Charts | fl_chart |
+| CI | GitHub Actions: `flutter analyze` + `flutter test` on every push and PR |
 
-## Firebase
+Business rules are enforced in the database too, not only in the client. For example, an item cannot be marked as bought without a price; this is validated in [`firebase/firestore.rules`](firebase/firestore.rules).
 
-- Console: https://console.firebase.google.com/project/nickmarket-prologapp/overview
-- `lib/firebase_options.dart` foi gerado via `flutterfire configure` (Android, iOS e Web).
-- Para reconfigurar ou adicionar uma plataforma: `flutterfire configure --project=nickmarket-prologapp`.
-- Deploy de regras/índices: `firebase deploy --only firestore:rules,firestore:indexes,storage` (a
-  partir da raiz do projeto, usando o `firebase.json` já presente).
-- Deploy da versão web (Hosting): `flutter build web --release && firebase deploy --only hosting`
-  — publica em https://nickmarket.web.app. O hosting usa um site adicional chamado `nickmarket`
-  (em vez do site padrão `nickmarket-prologapp`, que teria esse nome na URL) — mapeamento em
-  `.firebaserc` e `"target": "nickmarket"` em `firebase.json`.
+## Architecture
 
-## Estrutura de pastas
+Each feature follows Clean Architecture with `data / domain / presentation` layers:
 
 ```
 lib/
-  core/            # tema, erros, DI (Firebase providers) — compartilhado entre features
-    theme/
-    error/
-    firebase/
-  features/        # uma pasta por feature, cada uma com data/domain/presentation
+  core/            # theme, errors, dependency injection (Firebase providers)
+  features/
     auth/
     household/
     category/
     shopping_list/
     market/
     product/
-    purchase_history/    # inclui o motor de descontos (domain/discount_engine.dart)
+    purchase_history/    # includes the discount engine (domain/discount_engine.dart)
     shopping_session/
-    photo_capture/       # OCR (ScanPage, TextRecognitionService, OcrLabelParser)
+    photo_capture/       # OCR: ScanPage, TextRecognitionService, OcrLabelParser
     reports/
     notifications/
     settings/
-  app.dart         # widget raiz (MaterialApp + tema + roteamento)
-  main.dart        # bootstrap (Firebase.initializeApp + cache offline + ProviderScope)
-firebase/          # firestore.rules, firestore.indexes.json, storage.rules
-docs/              # schema do Firestore, convenção de arquitetura, pontos de extensão futuros
+  app.dart         # root widget (MaterialApp, theme, routing)
+  main.dart        # bootstrap (Firebase init, offline cache, ProviderScope)
+firebase/          # Firestore rules and indexes, Storage rules
+docs/              # Firestore schema, architecture conventions, future modules
 ```
 
-Convenção de cada feature (Clean Architecture): ver [docs/architecture.md](docs/architecture.md).
+More detail: [architecture](docs/architecture.md) · [Firestore schema](docs/firestore-schema.md) · [future modules](docs/future-modules.md).
 
-## Testes
+## Running locally
 
-`flutter test` cobre motor de descontos, todos os repositórios (via `fake_cloud_firestore` /
-`firebase_auth_mocks`), analytics de produto/mercado/relatórios, o parser de OCR, e alguns fluxos
-de widget (login, criar/entrar em household, checklist da lista de compras). CI roda
-`flutter analyze` + `flutter test` a cada push/PR (`.github/workflows/ci.yml`).
+```bash
+flutter pub get
+flutter run              # connected Android device or emulator
+flutter run -d chrome    # web build (no OCR)
+flutter analyze
+flutter test
+```
+
+To use your own Firebase project, run `flutterfire configure` to regenerate `lib/firebase_options.dart`, then deploy the rules and indexes:
+
+```bash
+firebase deploy --only firestore:rules,firestore:indexes,storage
+```
+
+## Tests
+
+`flutter test` covers the discount engine, every repository (using `fake_cloud_firestore` and `firebase_auth_mocks`), product, market and report analytics, the OCR label parser, and key widget flows (login, creating or joining a household, the shopping list checklist).
+
+## Author
+
+Built by [Mika Queiroz](https://github.com/mikaqueiroz).
